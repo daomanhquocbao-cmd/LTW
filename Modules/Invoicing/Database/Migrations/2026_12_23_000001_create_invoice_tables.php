@@ -83,7 +83,7 @@ return new class extends Migration
         // Tách riêng: hóa đơn nháp chưa có số, SQL Server không cho nhiều NULL trong unique
         Schema::create('invoice_numbers', function (Blueprint $t) {
             $t->id();
-            $t->foreignId('invoice_id')->constrained('invoices')->unique('inv_num_invoice_uq');
+            $t->foreignId('invoice_id')->unique('inv_num_invoice_uq')->constrained('invoices');
             $t->string('scope', 40);
             $t->string('number', 40);
             $t->timestamps();
