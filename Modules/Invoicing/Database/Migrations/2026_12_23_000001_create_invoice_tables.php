@@ -91,27 +91,35 @@ return new class extends Migration
         });
 
         // Hóa đơn nhà cung cấp (MF-03), trùng nhà cung cấp + số hóa đơn bị chặn
-        Schema::create('vendor_bills', function (Blueprint $t) {
+        Schema::create('invoice_vendor_bills', function (Blueprint $t) {
             $t->id();
             $t->foreignId('created_by')->constrained('users');
             $t->string('vendor_code', 60);
             $t->string('vendor_name');
             $t->string('bill_number', 60);
             $t->date('bill_date');
+            $t->string('po_code', 60)->nullable(); // đơn mua liên kết
             $t->char('currency', 3);
             $t->decimal('subtotal', 18, 2)->default(0);
             $t->decimal('tax_total', 18, 2)->default(0);
             $t->decimal('total', 18, 2)->default(0);
             $t->string('status', 30)->default('draft');
+            // Duyệt chênh lệch vượt ngưỡng
+            $t->foreignId('approved_by')->nullable()->constrained('users');
+            $t->timestamp('approved_at')->nullable();
+            $t->text('approval_note')->nullable();
+            // Gửi hạch toán
+            $t->string('posting_status', 30)->nullable();
+            $t->string('accounting_ref', 60)->nullable();
             $t->unsignedInteger('version')->default(1);
             $t->timestamps();
             $t->unique(['vendor_code', 'bill_number'], 'inv_vbill_uq');
             $t->index('status', 'inv_vbill_status_ix');
         });
 
-        Schema::create('vendor_bill_items', function (Blueprint $t) {
+        Schema::create('invoice_vendor_bill_items', function (Blueprint $t) {
             $t->id();
-            $t->foreignId('vendor_bill_id')->constrained('vendor_bills');
+            $t->foreignId('vendor_bill_id')->constrained('invoice_vendor_bills');
             $t->string('description');
             $t->decimal('quantity', 18, 3);
             $t->decimal('unit_price', 18, 2);
@@ -122,15 +130,16 @@ return new class extends Migration
         });
 
         // Kết quả đối chiếu 3 nguồn theo từng dòng
-        Schema::create('vendor_bill_matches', function (Blueprint $t) {
+        Schema::create('invoice_vendor_bill_matches', function (Blueprint $t) {
             $t->id();
-            $t->foreignId('vendor_bill_id')->constrained('vendor_bills');
-            $t->foreignId('vendor_bill_item_id')->constrained('vendor_bill_items');
+            $t->foreignId('vendor_bill_id')->constrained('invoice_vendor_bills');
+            $t->foreignId('vendor_bill_item_id')->constrained('invoice_vendor_bill_items');
             $t->decimal('po_quantity', 18, 3)->nullable();
             $t->decimal('received_quantity', 18, 3)->nullable();
             $t->decimal('po_unit_price', 18, 2)->nullable();
             $t->decimal('quantity_variance', 18, 3)->default(0);
             $t->decimal('price_variance', 18, 2)->default(0);
+            $t->decimal('held_quantity', 18, 3)->default(0); // treo phần chưa nhận hàng
             $t->string('result', 30); // matched, over_threshold, missing_receipt
             $t->timestamps();
         });
@@ -138,7 +147,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        foreach (['vendor_bill_matches', 'vendor_bill_items', 'vendor_bills', 'invoice_numbers', 'invoice_number_sequences', 'invoice_approvals', 'invoice_taxes',
+        foreach (['invoice_vendor_bill_matches', 'invoice_vendor_bill_items', 'invoice_vendor_bills', 'invoice_numbers', 'invoice_number_sequences', 'invoice_approvals', 'invoice_taxes',
             'invoice_items', 'invoices', 'invoice_sources'] as $table) {
             Schema::dropIfExists($table);
         }
