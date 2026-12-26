@@ -10,7 +10,7 @@
 
 - **Phạm vi triển khai đợt này; phần chưa triển khai:** Tuần 1 gồm khung module (`ModuleServiceProvider`), `InvoicingPermissionSeeder`, migration theo phân công, `.gitignore`, `CUSTOMIZATION.md`, mẫu PR. Chưa triển khai nghiệp vụ BIL-MF-01..07 và hai chức năng AI.
 
-- **Route, method, tên route, request/response và lỗi:** hiện có route mẫu của khung dự án (`/modules/invoicing`, `/modules/invoicing/examples`). Route nghiệp vụ: chưa xác nhận (B bổ sung W1-B4, C bổ sung W1-C3). Quy ước lỗi ở mục "Quy ước chung".
+- **Route, method, tên route, request/response và lỗi:** tiền tố `/modules/invoicing`. MF-01, MF-02: bảng route tại `Docs/customization-phan-B.md` mục 2 (đề xuất). MF-04: `GET|POST /payments`, `POST /payments/{id}/allocations`, `POST /payments/allocations/{allocationId}/cancel` (`Docs/screen_05_mf04_spec.md`). Chưa triển khai.
 
 - **Vai trò, permission, phạm vi doanh nghiệp/bản ghi:** `access Invoicing` (seeder lõi); thêm `invoicing.create`, `invoicing.approve`, `invoicing.issue`, `invoicing.allocate`, `invoicing.adjust`, `invoicing.use-ai` (guard `web`). Seeder không tự gán quyền; Leader phân vai. Phạm vi doanh nghiệp/bản ghi: chưa xác nhận; kiểm tra quyền tại máy chủ.
 
@@ -59,7 +59,7 @@ Các nguồn chỉ dùng tham khảo hành vi; không gọi dịch vụ của b�
 
 | Hồ sơ | Trạng thái |
 |---|---|
-| Hóa đơn | Nháp → Chờ duyệt → Phát hành → Thanh toán một phần → Đã thanh toán; từ chối/hủy phải có lý do |
+| Hóa đơn | `draft` → `pending_approval` → `issued` → `partially_paid` → `paid`; `pending_issue` khi dịch vụ ngoài lỗi; từ chối về `draft`, hủy sang `cancelled` (bắt buộc lý do). Chi tiết: `Docs/customization-phan-B.md` |
 | Hóa đơn nhà cung cấp | Nháp → Đang đối chiếu → Chờ duyệt → Đã xác nhận nghĩa vụ phải trả |
 | Phân bổ thanh toán | Chờ xác nhận → Đã phân bổ, hoặc Hủy có lý do |
 | Hồ sơ điều chỉnh | Nháp → Duyệt → Áp dụng |
@@ -68,7 +68,7 @@ Các nguồn chỉ dùng tham khảo hành vi; không gọi dịch vụ của b�
 
 | Người làm | Bảng |
 |---|---|
-| B | `invoices`, `invoice_items`, `invoice_taxes`, `invoice_sources`, `invoice_approvals`, `invoice_number_sequences`, `invoice_vendor_bills`, `invoice_vendor_bill_items`, `invoice_vendor_bill_matches` |
+| B | `invoices`, `invoice_items`, `invoice_taxes`, `invoice_sources`, `invoice_approvals`, `invoice_number_sequences`, `invoice_numbers`, `invoice_vendor_bills`, `invoice_vendor_bill_items`, `invoice_vendor_bill_matches` |
 | C | `invoice_payments`, `invoice_payment_allocations`, `invoice_credit_notes`, `invoice_credit_note_items` |
 | D | `invoice_attachments`, `invoice_ai_extractions` |
 | E | `invoice_payment_predictions` |
@@ -95,9 +95,9 @@ Khóa và index chi tiết: bổ sung theo migration của từng người.
 
 | # | Quyết định | Giá trị nhóm chốt |
 |---|---|---|
-| 1 | Chính sách nghiệp vụ | Đưa vào config của module; giá trị tạm: chưa xác nhận |
-| 2 | Nhãn AI-02 và cửa sổ quan sát | Chưa xác nhận (chờ W1-E1) |
-| 3 | Nguồn dữ liệu AI | Chưa xác nhận; thiếu thì ghi "chưa đủ điều kiện huấn luyện" |
+| 1 | Chính sách nghiệp vụ | Giá trị tạm, chưa xác nhận: tiền 2 số lẻ, làm tròn `half_up`. Thuế suất, tiền thừa, đánh số, ordered/delivered, hạn mức duyệt, ngưỡng chênh lệch: chưa xác nhận |
+| 2 | Nhãn AI-02 và cửa sổ quan sát | Tạm theo đề xuất W1-E1: đúng hạn ≤ ngày đến hạn; trễ 1–30 ngày; rất trễ > 30 ngày; quan sát 90 ngày sau ngày đến hạn |
+| 3 | Nguồn dữ liệu AI | **Chưa đủ điều kiện huấn luyện**: AI-01 chưa chốt nguồn; AI-02 thiếu mẫu “Rất trễ” ở Fold 3 (22/30), còn chờ bằng chứng giấy phép |
 | 4 | Môi trường AI, OCR | Huấn luyện ngoài Docker; OCR giới hạn ở PDF có lớp chữ; cách chạy model: chưa xác nhận |
 | 5 | Vị trí code AI | `Modules/Invoicing/Ai/`, không dùng `Modules/AI` |
 | 6 | Bằng chứng chạy nội bộ | Chạy khi ngắt Internet, có log và danh sách endpoint |

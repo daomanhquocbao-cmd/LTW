@@ -7,3 +7,9 @@ Ai/artifacts/*
 !Ai/data/*manifest*
 !Ai/artifacts/*manifest*
 !Ai/artifacts/*.sha256
+
+# Du lieu tho trong AI-01, AI-02
+AI-0*/**/*.csv
+AI-0*/**/*.parquet
+AI-0*/**/*.zip
+AI-0*/**/data/
