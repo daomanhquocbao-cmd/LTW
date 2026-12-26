@@ -1,26 +1,33 @@
 # W1-E3 – ĐÁNH GIÁ KHẢ THI NGUỒN DỮ LIỆU
 
-
-
 ---
 
 ## 1. Kết luận điều hành
 
-> **KẾT LUẬN: ĐẠT SƠ BỘ VỀ QUY MÔ VÀ KHẢ NĂNG CHIA THEO THỜI GIAN; CHƯA ĐƯỢC XÁC NHẬN ĐẠT CUỐI CÙNG CHO AI-02.**
+> **KẾT LUẬN: ĐẠT SƠ BỘ VỀ QUY MÔ DỮ LIỆU VÀ KHẢ NĂNG XÂY DỰNG BÀI TOÁN PHÂN LOẠI; CHƯA ĐẠT ĐẦY ĐỦ ĐIỀU KIỆN ĐÁNH GIÁ THEO THỜI GIAN.**
 
 Kiểm tra trực tiếp tệp `dataset.csv` cho thấy dữ liệu có **50.000 dòng và 19 cột**. Trong đó, có **40.000 hóa đơn đã có `clear_date`** để xác định kết quả thanh toán và **10.000 hóa đơn chưa có `clear_date`**.
 
-Theo quy tắc nhãn tạm thời tại Mục 4, cả ba lớp Early, On-time và Late đều vượt ngưỡng tối thiểu 100 mẫu/lớp. Có thể thiết kế ba rolling-origin validation folds và một final holdout theo thời gian, với số mẫu từng lớp trong các giai đoạn đánh giá vượt ngưỡng 30.
+Theo quy tắc nhãn của W1-E1, 40.000 bản ghi có kết quả thanh toán được phân thành ba lớp:
 
-Tuy nhiên, nhóm chỉ được xác nhận dataset đạt cuối cùng sau khi:
+- **Đúng hạn:** 23.236 mẫu.
+- **Trễ:** 15.881 mẫu.
+- **Rất trễ:** 883 mẫu.
 
-1. Đối chiếu quy tắc tạo nhãn với định nghĩa chính thức tại W1-E1.
-2. Kiểm tra và xử lý hóa đơn trùng lặp hoặc thiếu định danh.
-3. Xác minh và lưu bằng chứng giấy phép CC0 của đúng phiên bản dataset đã tải.
-4. Kiểm tra leakage theo thời điểm dự đoán `T0`.
-5. Xem xét các trường có khả năng chứa thông tin định danh và thực hiện giảm thiểu dữ liệu cá nhân.
+Cả ba lớp đều vượt ngưỡng tối thiểu 100 mẫu trên toàn bộ tập dữ liệu có nhãn. Tuy nhiên, lớp **Rất trễ chiếm tỷ lệ nhỏ**, nên cần chú ý đến mất cân bằng lớp khi huấn luyện và đánh giá mô hình.
 
-**Giới hạn quan trọng:** Dataset là dữ liệu bảng, không có ảnh scan/PDF hóa đơn. Dataset này có thể hỗ trợ AI-02 dự đoán thời điểm thanh toán, nhưng không phù hợp để huấn luyện OCR hoặc trích xuất thông tin từ ảnh hóa đơn.
+Vấn đề quan trọng được phát hiện khi đối chiếu dữ liệu theo thời gian: **Fold 3 chỉ có 22 mẫu Rất trễ**, thấp hơn ngưỡng tối thiểu 30 mẫu/lớp. Vì vậy, thiết kế rolling-origin validation hiện tại **chưa đáp ứng đầy đủ điều kiện đánh giá đã đặt ra**. Cần điều chỉnh khoảng thời gian validation hoặc thiết kế lại các fold, sau đó tính lại phân bố từng lớp. Không được giữ nguyên kết luận cũ rằng tất cả các fold và final holdout đều đạt yêu cầu.
+
+Nhóm chỉ nên xác nhận dataset đạt cuối cùng sau khi:
+
+1. Đối chiếu và cố định chính xác quy tắc tạo nhãn theo W1-E1.
+2. Đối chiếu số lượng nhãn sau khi xử lý hóa đơn trùng lặp hoặc thiếu định danh.
+3. Thiết kế lại hoặc điều chỉnh các khoảng thời gian validation để đáp ứng ngưỡng tối thiểu của từng lớp.
+4. Xác minh và lưu bằng chứng giấy phép CC0 của đúng phiên bản dataset đã tải.
+5. Kiểm tra leakage theo thời điểm dự đoán `T0`.
+6. Xem xét các trường có khả năng chứa thông tin định danh và thực hiện giảm thiểu dữ liệu cá nhân.
+
+**Giới hạn quan trọng:** Dataset là dữ liệu bảng, không có ảnh scan/PDF hóa đơn. Dataset này có thể hỗ trợ AI-02 dự đoán tình trạng thanh toán, nhưng không phù hợp để huấn luyện OCR hoặc trích xuất thông tin từ ảnh hóa đơn.
 
 ---
 
@@ -66,7 +73,7 @@ Việc dataset có license CC0 không đồng nghĩa nhóm được bỏ qua cá
 | `clear_date` có dữ liệu | 40.000 | Có thể xác định kết quả thanh toán |
 | `clear_date` thiếu | 10.000 | Chưa quan sát được kết quả thanh toán |
 | `posting_date` | 2018-12-30 đến 2020-05-22 | Có trục thời gian để thiết kế backtest |
-| `due_in_date` | 2018-12-24 đến 2020-07-10 | Có ngày đến hạn để tính độ trễ |
+| `due_in_date` | 2018-12-24 đến 2020-07-10 | Có ngày đến hạn để xác định độ trễ |
 | `area_business` thiếu | 50.000/50.000 | Không có giá trị phân biệt, không nên dùng làm feature |
 | `invoice_id` thiếu | 6/50.000 (0,012%) | Cần xử lý theo quy tắc định danh đã thống nhất |
 
@@ -87,49 +94,59 @@ Một số trường quan trọng trong dataset:
 - `doc_id`
 - Các trường ngày tạo/chứng từ khác
 
-**Nhận xét:** Dataset có các trường ngày cần thiết để xây dựng nhãn thanh toán sớm, đúng hạn hoặc trễ. Tuy nhiên, cần xác minh ý nghĩa nghiệp vụ và thời điểm phát sinh của từng trường trước khi đưa vào tập feature.
+**Nhận xét:** Dataset có các trường ngày cần thiết để xây dựng nhãn tình trạng thanh toán. Tuy nhiên, cần xác minh ý nghĩa nghiệp vụ và thời điểm phát sinh của từng trường trước khi đưa vào tập feature.
 
 ---
 
-## 4. Đề xuất định nghĩa nhãn AI-02 và phân bố lớp
+## 4. Định nghĩa nhãn AI-02 theo W1-E1 và phân bố lớp
 
-### 4.1. Quy tắc tạo nhãn tạm thời
+### 4.1. Quy tắc tạo nhãn
 
-Để đánh giá tính khả thi, báo cáo sử dụng công thức:
+W1-E3 phải sử dụng thống nhất hệ thống nhãn đã xác định trong W1-E1:
+
+- **Đúng hạn**
+- **Trễ**
+- **Rất trễ**
+
+Không sử dụng hệ thống nhãn `Early / On-time / Late` trong báo cáo này vì không thống nhất với kế hoạch và định nghĩa bài toán tại W1-E1.
+
+Việc tính toán dựa trên kết quả thanh toán thực tế, sử dụng chênh lệch giữa `clear_date` và `due_in_date`:
 
 ```python
 days_late = (clear_date - due_in_date).days
 ```
 
-Chỉ áp dụng cho các hóa đơn có `clear_date` hợp lệ.
+Chỉ các hóa đơn có `clear_date` hợp lệ mới được xác định nhãn. Các điều kiện phân loại cụ thể phải tuân theo đúng ngưỡng ngày đã quy định tại W1-E1; không tự đặt hoặc thay đổi ngưỡng trong W1-E3.
 
-| Nhãn | Điều kiện | Ý nghĩa |
-|---|---|---|
-| Early | `days_late < 0` | Thanh toán trước ngày đến hạn |
-| On-time | `days_late == 0` | Thanh toán đúng ngày đến hạn |
-| Late | `days_late > 0` | Thanh toán sau ngày đến hạn |
+> **Lưu ý:** Nếu W1-E1 được cập nhật, nhóm phải tính lại nhãn và toàn bộ thống kê liên quan trong W1-E3 để bảo đảm tính nhất quán giữa hai tài liệu.
 
-> **Lưu ý:** Đây là quy tắc nhãn tạm dùng để kiểm tra khả thi. Phải đối chiếu với định nghĩa nhãn chính thức tại W1-E1. Nếu W1-E1 sử dụng các khoảng ngày khác, cần tính lại phân bố lớp.
-
-### 4.2. Phân bố nhãn
+### 4.2. Phân bố nhãn theo W1-E1
 
 | Nhãn | Số lượng | Tỷ lệ trên 40.000 mẫu có nhãn |
 |---|---:|---:|
-| Early | 14.786 | 36,97% |
-| On-time | 8.450 | 21,13% |
-| Late | 16.764 | 41,91% |
+| Đúng hạn | 23.236 | 58,09% |
+| Trễ | 15.881 | 39,70% |
+| Rất trễ | 883 | 2,21% |
 | **Tổng có nhãn** | **40.000** | **100%** |
 | Chưa quan sát kết quả (`clear_date` null) | 10.000 | Không gán nhãn |
+
+**Nhận xét:**
+
+- Lớp Đúng hạn chiếm tỷ lệ lớn nhất với 23.236 mẫu.
+- Lớp Trễ có 15.881 mẫu.
+- Lớp Rất trễ chỉ có 883 mẫu, tương đương 2,21% tổng số bản ghi có nhãn.
+- Dữ liệu có dấu hiệu mất cân bằng lớp, đặc biệt giữa lớp Rất trễ và hai lớp còn lại.
 
 ### 4.3. Đánh giá điều kiện số lượng
 
 | Yêu cầu nhóm | Kết quả | Đánh giá sơ bộ |
 |---|---:|---|
-| Tổng số đối tượng ≥ 2.000 | 40.000 mẫu có nhãn | Đạt sơ bộ |
-| Mỗi lớp ≥ 100 mẫu | Lớp ít nhất có 8.450 mẫu | Đạt theo nhãn tạm |
+| Tổng số đối tượng ≥ 2.000 | 40.000 mẫu có nhãn, trước khử trùng lặp cuối cùng | Đạt sơ bộ |
+| Mỗi lớp ≥ 100 mẫu | Lớp ít nhất có 883 mẫu | Đạt theo nhãn W1-E1 |
 | Không tự tạo nhãn cho dữ liệu thiếu kết quả | 10.000 mẫu chưa có `clear_date` được để riêng | Đáp ứng nguyên tắc |
+| Phân bố lớp đủ cân bằng cho đánh giá theo thời gian | Lớp Rất trễ chỉ chiếm 2,21%; Fold 3 có 22 mẫu | Cần điều chỉnh |
 
-**Kết luận:** Cả ba lớp đều vượt ngưỡng số lượng tối thiểu theo quy tắc nhãn tạm thời. Cần xác minh lại sau khi áp dụng chính thức quy tắc W1-E1 và xử lý trùng lặp.
+**Kết luận:** Xét trên toàn bộ 40.000 bản ghi có nhãn và trước khi khử trùng lặp cuối cùng, cả ba lớp đều vượt ngưỡng tối thiểu 100 mẫu. Tuy nhiên, số lượng toàn cục không bảo đảm mỗi tập validation đều có đủ mẫu của từng lớp. Cần đánh giá riêng phân bố lớp ở từng fold.
 
 ---
 
@@ -137,25 +154,42 @@ Chỉ áp dụng cho các hóa đơn có `clear_date` hợp lệ.
 
 Nhóm đề xuất chia dữ liệu theo `posting_date` tăng dần, không sử dụng random split.
 
-### 5.1. Thiết kế rolling-origin và final holdout
+### 5.1. Đánh giá thiết kế rolling-origin và final holdout
 
-| Giai đoạn | Train đến hết | Validation/Test | Early | On-time | Late | Tổng |
-|---|---|---|---:|---:|---:|---:|
-| Rolling fold 1 | 30/06/2019 | 01/07–31/08/2019 | 2.116 | 1.377 | 2.636 | 6.129 |
-| Rolling fold 2 | 31/08/2019 | 01/09–31/10/2019 | 2.151 | 1.391 | 2.532 | 6.074 |
-| Rolling fold 3 | 31/10/2019 | 01/11–31/12/2019 | 1.921 | 912 | 1.751 | 4.584 |
-| Final holdout | 31/12/2019 | 01/01–29/02/2020 | 1.924 | 1.056 | 2.115 | 5.095 |
+Thiết kế ban đầu gồm ba rolling-origin validation folds và một final holdout. Tuy nhiên, khi tính lại theo nhãn W1-E1, phát hiện **Fold 3 chỉ có 22 mẫu Rất trễ**.
 
-Các con số trên là thống kê các bản ghi đã đóng, có nhãn, được nhóm theo `posting_date` trong các giai đoạn tương ứng.
+| Giai đoạn | Thiết kế | Kết quả kiểm tra theo nhãn W1-E1 | Đánh giá |
+|---|---|---|---|
+| Rolling fold 1 | Giữ theo mốc thời gian đã thiết kế | Cần tính lại phân bố Đúng hạn / Trễ / Rất trễ | Chưa xác nhận |
+| Rolling fold 2 | Giữ theo mốc thời gian đã thiết kế | Cần tính lại phân bố Đúng hạn / Trễ / Rất trễ | Chưa xác nhận |
+| Rolling fold 3 | Giữ theo mốc thời gian đã thiết kế | Chỉ có 22 mẫu Rất trễ | Không đạt ngưỡng 30 mẫu/lớp |
+| Final holdout | Giai đoạn kiểm thử cuối | Cần tính lại phân bố theo nhãn W1-E1 | Chưa xác nhận |
 
-### 5.2. Nguyên tắc sử dụng tập dữ liệu
+Các số liệu phân lớp theo hệ nhãn cũ `Early / On-time / Late` không được tiếp tục sử dụng để chứng minh điều kiện số mẫu của các fold theo W1-E1. Bảng phân bố fold và final holdout phải được tính lại từ dữ liệu gốc sau khi áp dụng đúng quy tắc nhãn.
 
-- Ba validation folds được sử dụng để đánh giá và lựa chọn mô hình.
+### 5.2. Hướng xử lý Fold 3
+
+Do Fold 3 chỉ có 22 mẫu Rất trễ, thấp hơn ngưỡng tối thiểu 30 mẫu/lớp, nhóm cần:
+
+1. Kiểm tra lại mã tạo nhãn để bảo đảm đã áp dụng đúng W1-E1.
+2. Tính lại phân bố ba lớp theo từng khoảng thời gian.
+3. Xem xét mở rộng khoảng thời gian validation của Fold 3 hoặc điều chỉnh các mốc thời gian của rolling-origin folds.
+4. Sau khi điều chỉnh, kiểm tra lại số lượng của cả ba lớp trong từng fold.
+5. Chỉ chấp nhận thiết kế khi mỗi tập validation đáp ứng ngưỡng tối thiểu 30 mẫu cho từng lớp theo yêu cầu của nhóm.
+
+Việc mở rộng hoặc thay đổi khoảng thời gian phải bảo đảm nguyên tắc thời gian: dữ liệu dùng để huấn luyện luôn nằm trước dữ liệu validation tương ứng. Không được chuyển ngẫu nhiên các mẫu Rất trễ từ giai đoạn khác sang Fold 3 chỉ để đạt ngưỡng.
+
+Nếu không thể thiết kế ba folds thỏa điều kiện, nhóm cần báo cáo rõ giới hạn này và thống nhất lại phương án đánh giá; không được tuyên bố đạt khi số mẫu thực tế chưa đáp ứng.
+
+### 5.3. Nguyên tắc sử dụng tập dữ liệu
+
+- Ba validation folds được sử dụng để đánh giá và lựa chọn mô hình sau khi đã xác nhận đủ điều kiện số lượng từng lớp.
 - Final holdout phải được giữ riêng, chưa sử dụng trong quá trình chọn feature, tuning hoặc lựa chọn mô hình.
 - Chỉ mở final holdout một lần sau khi đã chốt pipeline và mô hình.
 - Không sử dụng random split vì có thể làm dữ liệu tương lai xuất hiện trong train và dữ liệu quá khứ xuất hiện trong test.
+- Không sử dụng các thống kê fold được tính theo nhãn cũ để thay thế cho thống kê theo W1-E1.
 
-### 5.3. Kiểm soát leakage theo T0
+### 5.4. Kiểm soát leakage theo T0
 
 `T0` là thời điểm hệ thống tạo dự đoán.
 
@@ -184,7 +218,8 @@ Các feature lịch sử khách hàng phải được tính theo nguyên tắc p
 | `clear_date` | Trực tiếp tiết lộ kết quả thanh toán | Chỉ dùng tạo target, loại khỏi feature |
 | `isOpen` | Có thể phản ánh trạng thái sau T0 | Không dùng nếu chưa chứng minh có sẵn tại T0 |
 | Các trường ngày tạo/chứng từ | Có thể phát sinh sau T0 hoặc mang ý nghĩa khác nhau | Xác minh nghiệp vụ và timestamp trước khi sử dụng |
-| 10.000 dòng thiếu `clear_date` | Không biết kết quả thanh toán cuối cùng | Không tự gán nhãn Late; để riêng |
+| 10.000 dòng thiếu `clear_date` | Không biết kết quả thanh toán cuối cùng | Không tự gán nhãn Rất trễ; để riêng |
+| Lớp Rất trễ có ít mẫu | Kết quả đánh giá có thể thiếu ổn định | Theo dõi phân bố lớp ở từng fold; không tạo mẫu test giả |
 
 ### 6.1. Lưu ý về khách hàng xuất hiện ở nhiều tập
 
@@ -222,8 +257,8 @@ Dataset được kiểm tra là dữ liệu bảng CSV và không có ảnh scan
 
 | Nhu cầu | Mức độ phù hợp |
 |---|---|
-| Dự đoán thời điểm thanh toán hóa đơn | Phù hợp sơ bộ |
-| Phân loại thanh toán sớm/đúng hạn/trễ | Phù hợp sơ bộ |
+| Dự đoán tình trạng thanh toán hóa đơn | Phù hợp sơ bộ |
+| Phân loại Đúng hạn / Trễ / Rất trễ | Phù hợp sơ bộ |
 | OCR hóa đơn | Không phù hợp |
 | Trích xuất ngày phát hành/ngày đến hạn từ ảnh | Không phù hợp |
 | Kiểm tra chất lượng ảnh hóa đơn | Không phù hợp |
@@ -239,9 +274,9 @@ Nếu dự án có yêu cầu dữ liệu ảnh hóa đơn, nhóm cần tìm th�
 | Nguồn và URL rõ ràng | Có trang Kaggle | Đạt sơ bộ |
 | License/consent | CC0 theo thông tin nhóm cung cấp; cần lưu bằng chứng | Cần hoàn thiện bằng chứng |
 | Tổng số mẫu ≥ 2.000 | 40.000 mẫu có nhãn trước khử trùng lặp cuối cùng | Đạt sơ bộ |
-| Mỗi lớp ≥ 100 | Cả ba lớp vượt ngưỡng theo nhãn tạm | Đạt sơ bộ |
-| Test ≥ 30 mẫu/lớp | Final holdout có trên 30 mẫu/lớp | Đạt sơ bộ |
-| Ít nhất 3 rolling-origin folds | Có thể bố trí 3 folds | Đạt sơ bộ |
+| Mỗi lớp ≥ 100 | Đúng hạn: 23.236; Trễ: 15.881; Rất trễ: 883 | Đạt sơ bộ |
+| Test ≥ 30 mẫu/lớp | Fold 3 chỉ có 22 mẫu Rất trễ; final holdout chưa tính lại theo W1-E1 | Chưa đạt / cần tính lại |
+| Ít nhất 3 rolling-origin folds | Có thiết kế ba folds nhưng Fold 3 chưa đủ mẫu Rất trễ | Cần điều chỉnh |
 | Giữ final test chưa đụng | Có thiết kế holdout riêng | Cần thực hiện đúng quy trình |
 | Kiểm tra trùng invoice | Có dấu hiệu thiếu/trùng ID | Cần xử lý |
 | Kiểm tra leakage | Đã xác định các trường rủi ro | Cần kiểm tra trong pipeline |
@@ -252,21 +287,24 @@ Nếu dự án có yêu cầu dữ liệu ảnh hóa đơn, nhóm cần tìm th�
 
 ## 9. Kết luận và quyết định đề xuất
 
-Dataset **Payment Date Dataset** là nguồn dữ liệu phù hợp sơ bộ cho AI-02 ở dạng dữ liệu bảng.
+Dataset **Payment Date Dataset** là nguồn dữ liệu ứng viên phù hợp sơ bộ cho AI-02 ở dạng dữ liệu bảng.
 
-Kết quả kiểm tra trực tiếp cho thấy:
+Kết quả kiểm tra cho thấy:
 
 - Dataset có 50.000 dòng và 19 cột.
-- Có 40.000 hóa đơn đã có `clear_date`, có thể xác định nhãn theo chênh lệch giữa `clear_date` và `due_in_date`.
-- Theo quy tắc nhãn tạm thời, cả ba lớp Early, On-time và Late đều vượt ngưỡng 100 mẫu.
-- Có thể bố trí ba rolling-origin validation folds và một final holdout theo thời gian, với số lượng từng lớp vượt ngưỡng 30.
+- Có 40.000 bản ghi đã có `clear_date`, có thể xác định nhãn theo chênh lệch giữa `clear_date` và `due_in_date`.
+- Theo hệ thống nhãn W1-E1, dữ liệu có 23.236 mẫu Đúng hạn, 15.881 mẫu Trễ và 883 mẫu Rất trễ.
+- Cả ba lớp đều vượt ngưỡng tối thiểu 100 mẫu trên toàn bộ dữ liệu có nhãn, trước khi hoàn tất khử trùng lặp.
+- Lớp Rất trễ chỉ chiếm 2,21%, cho thấy dữ liệu mất cân bằng lớp.
+- Fold 3 chỉ có 22 mẫu Rất trễ, thấp hơn ngưỡng tối thiểu 30 mẫu/lớp. Vì vậy, thiết kế validation hiện tại chưa đáp ứng đầy đủ yêu cầu.
+- Final holdout cần được tính lại phân bố theo đúng nhãn W1-E1 trước khi xác nhận đạt.
 - Dataset có thông tin license CC0 theo thông tin nhóm cung cấp, cần lưu bằng chứng tại thời điểm tải.
 - Dataset không bao gồm ảnh hóa đơn.
 - Cần xử lý trùng/thiếu định danh, PII và leakage trước khi huấn luyện.
 
-**Quyết định đề xuất:** Chấp nhận dataset làm nguồn dữ liệu ứng viên cho AI-02 và tiếp tục bước kiểm tra/làm sạch dữ liệu. Chưa tuyên bố đạt cuối cùng hoặc bắt đầu huấn luyện chính thức cho đến khi hoàn tất các điều kiện còn lại, đặc biệt là xác nhận nhãn W1-E1 và kiểm tra invoice độc lập sau khử trùng lặp.
+**Quyết định đề xuất:** Chấp nhận dataset làm nguồn dữ liệu ứng viên cho AI-02 và tiếp tục bước kiểm tra/làm sạch dữ liệu. Chưa tuyên bố đạt cuối cùng hoặc bắt đầu huấn luyện chính thức cho đến khi hoàn tất các điều kiện còn lại, đặc biệt là xác nhận nhãn W1-E1, kiểm tra invoice độc lập sau khử trùng lặp và điều chỉnh thiết kế validation để mỗi fold có đủ số mẫu của từng lớp.
 
-Không tạo dữ liệu test giả để bù số lượng thiếu. 10.000 hóa đơn chưa có `clear_date` không được tự động gán nhãn Late.
+Không tạo dữ liệu test giả để bù số lượng thiếu. 10.000 hóa đơn chưa có `clear_date` không được tự động gán nhãn Trễ hoặc Rất trễ.
 
 ---
 
@@ -281,6 +319,9 @@ Không tạo dữ liệu test giả để bù số lượng thiếu. 10.000 hóa
 3. Kaggle. *Terms of Use*.  
    https://www.kaggle.com/terms
 
+4. **W1-E1 – Định nghĩa bài toán AI-02 và quy tắc phân loại nhãn.** Tài liệu nội bộ của nhóm.  
+   Sử dụng làm căn cứ xác định ba nhãn Đúng hạn / Trễ / Rất trễ và các ngưỡng ngày tương ứng.
+
 ---
 
 ## PHỤ LỤC – PHƯƠNG PHÁP KIỂM TRA DỮ LIỆU
@@ -292,7 +333,12 @@ Các bước kiểm tra đã thực hiện trên `dataset.csv`:
 3. Kiểm tra giá trị thiếu (`isna`) và số lượng giá trị duy nhất (`nunique`).
 4. Kiểm tra phạm vi `posting_date`, `due_in_date`, `clear_date`.
 5. Tính `days_late = clear_date - due_in_date` trên các dòng có `clear_date`.
-6. Đếm số lượng từng nhãn và tổng hợp theo khoảng thời gian `posting_date`.
-7. Kiểm tra sơ bộ khả năng tạo rolling-origin folds và final holdout.
+6. Áp dụng quy tắc phân loại nhãn theo W1-E1.
+7. Đếm số lượng từng nhãn trên toàn bộ dữ liệu có kết quả thanh toán.
+8. Tổng hợp số lượng từng nhãn theo các khoảng thời gian `posting_date`.
+9. Kiểm tra sơ bộ khả năng tạo rolling-origin folds và final holdout; phát hiện Fold 3 chỉ có 22 mẫu Rất trễ.
+10. Xác định các trường có nguy cơ gây leakage và các trường có khả năng chứa thông tin định danh.
 
-**Ghi chú:** Các số liệu trong báo cáo là kết quả kiểm kê tệp ZIP đã được cung cấp trong quá trình làm việc. Đây không phải số liệu ước lượng. Các kết quả phân lớp vẫn phụ thuộc vào việc thống nhất định nghĩa nhãn W1-E1 và quy tắc khử trùng lặp cuối cùng.
+**Ghi chú về độ chính xác:** Các số liệu kiểm kê cấu trúc dữ liệu và số lượng nhãn toàn cục trong báo cáo là kết quả được cung cấp từ quá trình kiểm tra `dataset.csv`. Phân bố fold và final holdout theo nhãn W1-E1 cần được tính lại đầy đủ sau khi điều chỉnh thiết kế thời gian. Các kết quả phân lớp cũng cần được cập nhật sau khi nhóm thống nhất quy tắc khử trùng lặp cuối cùng.
+
+**Nguồn số liệu cập nhật nhãn:** Người dùng cung cấp kết quả tính lại từ `dataset.csv`: Đúng hạn 23.236; Trễ 15.881; Rất trễ 883; Fold 3 có 22 mẫu Rất trễ.
