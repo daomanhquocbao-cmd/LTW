@@ -30,7 +30,7 @@ Quan hệ dự kiến:
 - Một file đính kèm có thể có nhiều lần trích xuất AI.
 - Một người dùng có thể xác nhận hoặc từ chối nhiều kết quả AI.
 
-Không tạo thêm bảng `vendor_bills` hoặc bảng hóa đơn mới vì nghiệp vụ Vendor Bill thuộc phạm vi thành viên B.
+Không tạo thêm bảng nghiệp vụ Vendor Bill. Thành viên D chỉ liên kết với các bảng Vendor Bill hiện có do thành viên B quản lý, gồm `invoice_vendor_bills` và `invoice_vendor_bill_items`.
 
 ## 3. Thiết kế các trường dữ liệu
 
@@ -142,7 +142,7 @@ Ví dụ:
 }
 ```
 
-Bbox sử dụng quy ước tọa độ thống nhất, cần ghi rõ hệ tọa độ, đơn vị và cách chuẩn hóa trong tài liệu kỹ thuật.
+BBox sử dụng quy ước tọa độ thống nhất, cần ghi rõ hệ tọa độ, đơn vị và cách chuẩn hóa trong tài liệu kỹ thuật.
 
 ### 4.5. Nhóm cảnh báo và từ chối
 
@@ -252,7 +252,7 @@ Trước khi triển khai migration, cần xác nhận:
 
 Thành viên D phụ trách thiết kế bảng lưu kết quả trích xuất AI trong phạm vi BIL-AI-01.
 
-Bảng này không thay thế `vendor_bills` hoặc `vendor_bill_items` do thành viên B quản lý.
+Bảng này không thay thế `invoice_vendor_bills` hoặc `invoice_vendor_bill_items` do thành viên B quản lý.
 
 Bảng chỉ lưu kết quả đề xuất, bằng chứng và lịch sử đánh giá; không tự quyết định nghiệp vụ đối chiếu PO/receipt hoặc phê duyệt thanh toán.
 

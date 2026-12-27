@@ -4,7 +4,7 @@
 
 Bảng `invoice_attachments` được thiết kế để quản lý các tệp đính kèm của hóa đơn nhà cung cấp (Vendor Bill).
 
-Bảng này thuộc phạm vi công việc của thành viên D, tích hợp với bảng `vendor_bills` do thành viên B phụ trách.
+Bảng này thuộc phạm vi công việc của thành viên D, tích hợp với bảng `invoice_vendor_bills` do thành viên B phụ trách.
 
 Các chức năng chính:
 
@@ -21,12 +21,12 @@ Các chức năng chính:
 
 Bảng `invoice_attachments` liên kết với:
 
-- `vendor_bills`: xác định hóa đơn nhà cung cấp mà file thuộc về.
+- `invoice_vendor_bills`: xác định hóa đơn nhà cung cấp mà file thuộc về.
 - `users`: xác định người tải file lên.
 
 Quan hệ dự kiến:
 
-- Một `vendor_bill` có thể có nhiều `invoice_attachments`.
+- Một `invoice_vendor_bill` có thể có nhiều `invoice_attachments`.
 - Một `user` có thể tải lên nhiều `invoice_attachments`.
 
 Sơ đồ:
@@ -40,7 +40,7 @@ invoice_attachments
   |
   | N - 1
   |
-vendor_bills
+invoice_vendor_bills
 ```
 
 ## 3. Thiết kế các trường dữ liệu
@@ -67,10 +67,10 @@ vendor_bills
 ### 4.1. Nhóm khóa và liên kết
 
 - `id`: khóa chính, định danh duy nhất mỗi file.
-- `vendor_bill_id`: khóa ngoại liên kết với `vendor_bills.id`.
+- `vendor_bill_id`: khóa ngoại liên kết với `invoice_vendor_bills.id`.
 - `uploaded_by`: khóa ngoại liên kết với `users.id`.
 
-Việc liên kết trực tiếp với `vendor_bills` giúp hệ thống truy xuất file theo từng hóa đơn nhà cung cấp.
+Việc liên kết trực tiếp với `invoice_vendor_bills` giúp hệ thống truy xuất file theo từng hóa đơn nhà cung cấp.
 
 ### 4.2. Nhóm thông tin file
 
@@ -114,7 +114,7 @@ Chỉ file có trạng thái `available` mới được phép chuyển sang quy 
 | Loại | Cấu hình | Mục đích |
 |---|---|---|
 | PRIMARY KEY | `id` | Định danh file |
-| FOREIGN KEY | `vendor_bill_id` → `vendor_bills.id` | Liên kết hóa đơn |
+| FOREIGN KEY | `vendor_bill_id` → `invoice_vendor_bills.id` | Liên kết hóa đơn |
 | FOREIGN KEY | `uploaded_by` → `users.id` | Liên kết người tải |
 | INDEX | `vendor_bill_id` | Tìm file theo hóa đơn |
 | INDEX | `sha256` | Tra cứu hash |
@@ -148,7 +148,7 @@ Chính sách xóa khóa ngoại cần được thống nhất với thành viên
 
 Trước khi triển khai migration, cần xác nhận:
 
-- Kiểu dữ liệu thực tế của `vendor_bills.id`.
+- Kiểu dữ liệu thực tế của `invoice_vendor_bills.id`.
 - Kiểu dữ liệu thực tế của `users.id`.
 - Vendor Bill có được tạo trước khi tải file hay không.
 - Chính sách lưu trữ file của dự án.
