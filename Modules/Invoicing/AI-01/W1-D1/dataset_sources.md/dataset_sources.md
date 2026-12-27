@@ -357,7 +357,7 @@ Các nguồn trên có thể được tiếp tục đánh giá theo từng vai t
 
 **Kết luận W1-D1:** Đã khảo sát ba nguồn dữ liệu gồm FATURA2, UIT-MLReceipts và MC-OCR. FATURA2 có lợi thế về số lượng template và annotation hóa đơn; UIT-MLReceipts và MC-OCR có giá trị bổ trợ cho OCR tiếng Việt. Tuy nhiên, chưa có nguồn nào được xác minh đầy đủ là đáp ứng ground truth từng dòng sản phẩm của AI-01. Vì vậy, hiện tại chưa chốt nguồn huấn luyện chính thức và cần tiếp tục tìm kiếm dữ liệu phù hợp.
 
----
+**Trạng thái AI-01: chưa đủ điều kiện huấn luyện.** Chưa chốt được nguồn dữ liệu đáp ứng yêu cầu tối thiểu 500 tài liệu, 20 biến thể và 100 mẫu test (trong đó 5 biến thể chưa thấy).
 
 ## 7. Tài liệu tham khảo
 
