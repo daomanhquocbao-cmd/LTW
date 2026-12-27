@@ -28,6 +28,26 @@ Tên trạng thái, route, quyền dưới đây là đề xuất, chờ A duy�
 - Hóa đơn đã phát hành không sửa trực tiếp, không chuyển thẳng sang cancelled; điều chỉnh qua MF-05 (A).
 - Mỗi lần đổi trạng thái: kiểm tra version, ghi invoice_approvals.
 
+### Trạng thái hóa đơn nhà cung cấp (BIL-FR-03, BIL-MF-03)
+
+| Mã | Hiển thị |
+| --- | --- |
+| draft | Nháp |
+| matching | Đang đối chiếu |
+| pending_approval | Chờ duyệt |
+| confirmed | Đã xác nhận nghĩa vụ phải trả |
+
+| Từ | Thao tác | Đến | Điều kiện |
+| --- | --- | --- | --- |
+| draft | Đối chiếu | matching | Có số, ngày, nhà cung cấp, đơn mua liên kết; không trùng nhà cung cấp + số hóa đơn |
+| matching | Trình duyệt chênh lệch | pending_approval | Chênh lệch giá hoặc số lượng vượt ngưỡng |
+| matching | Xác nhận | confirmed | Chênh lệch trong ngưỡng |
+| pending_approval | Duyệt | confirmed | Người có quyền duyệt; ghi approved_by, approved_at |
+
+- Thiếu hàng nhận: treo phần chưa đủ điều kiện (cột held_quantity).
+- Xác nhận xong thì gửi hạch toán (cột posting_status, accounting_ref).
+- Ngưỡng chênh lệch và đường từ chối: chưa xác nhận.
+
 ## 2. Route, request, response, lỗi (W1-B4)
 
 Tiền tố: /modules/invoicing. Tên route: invoicing.<tên>.
