@@ -54,14 +54,15 @@ Tiền tố: /modules/invoicing. Tên route: invoicing.<tên>.
 
 | Method | Route | Tên | Request | Thành công | Lỗi |
 | --- | --- | --- | --- | --- | --- |
-| GET | /dashboard | dashboard | from, to | Trang 01 | 403 |
+| GET | /dashboard | dashboard | from, to | Trang 01 | 403, 422 |
 | GET | /invoices | invoices.index | status, q, from, to, page | Danh sách | 403, 422 |
 | GET | /invoices/create | invoices.create | source_type, source_code | Form chọn nguồn | 403, 404 |
-| POST | /invoices | invoices.store | idempotency_key, partner_name, partner_tax_code, due_date, lines[source_id, quantity] | Chuyển tới chi tiết; gửi lại cùng khóa trả hóa đơn cũ | 403, 422 |
+| POST | /invoices | invoices.store | idempotency_key, quantities[source_id] (bên mua, hạn trả lấy từ nguồn) | Chuyển tới chi tiết; gửi lại cùng khóa trả hóa đơn cũ | 403, 422 |
 | GET | /invoices/{invoice} | invoices.show | | Chi tiết | 403, 404 |
-| PUT | /invoices/{invoice} | invoices.update | version, các trường và dòng | Lưu nháp | 403, 409, 422 |
+| PUT | /invoices/{invoice} | invoices.update | version, partner_name, partner_tax_code, due_date | Lưu nháp | 403, 409, 422 |
 | POST | /invoices/{invoice}/submit | invoices.submit | version | pending_approval | 403, 409, 422 |
-| POST | /invoices/{invoice}/issue | invoices.issue | version | issued + số; gửi lại trả đúng số đã cấp | 403, 409, 422 |
+| GET | /approvals | approvals | invoice | Trang 03 | 403 |
+| POST | /invoices/{invoice}/issue | invoices.issue | version, confirmed | issued + số; gửi lại trả đúng số đã cấp | 403, 409, 422 |
 | POST | /invoices/{invoice}/reject | invoices.reject | version, reason | draft | 403, 409, 422 |
 | POST | /invoices/{invoice}/cancel | invoices.cancel | version, reason | cancelled | 403, 409, 422 |
 
@@ -73,10 +74,36 @@ Lỗi (thông báo phải kèm hành động tiếp theo):
 
 Máy chủ tự tính tổng tiền và thuế, không nhận từ trình duyệt.
 
-## 3. Quyền (đề xuất cho seeder của A)
+## 3. Quyền (gửi A đưa vào seeder)
 
-invoicing.view, invoicing.create, invoicing.issue (duyệt và phát hành), invoicing.cancel.
+Mọi route cần `access Invoicing` và thêm:
 
-## 4. Chưa xác nhận (chờ G0)
+| Quyền | Dùng cho |
+| --- | --- |
+| invoicing.view | Tổng quan, danh sách, chi tiết |
+| invoicing.create | Lập, sửa nháp, gửi duyệt |
+| invoicing.cancel | Hủy |
+| invoicing.approve | Trang duyệt, từ chối |
+| invoicing.approve + invoicing.issue | Phát hành |
+
+## 4. Cấu hình và chạy thử
+
+Thêm vào `.env` (giá trị thử, chưa xác nhận):
+
+```
+INVOICING_BILLING_POLICY=delivered
+INVOICING_TAX_RATE_BPS=1000
+INVOICING_ROUNDING=half_up
+INVOICING_APPROVAL_LIMIT=10000000
+INVOICING_NUMBER_PREFIX=INV
+```
+
+Phần tạm, sẽ thay khi có:
+- `Services/Billing/Money.php`: thay bằng `Services/Money` của C (W2-C1).
+- Bảng `invoice_billing_outbox`: thay bằng outbox của A.
+- `LocalInvoiceProvider`: chưa tích hợp hóa đơn điện tử.
+- Nguồn đơn bán là dữ liệu thử (`DemoSourceSeeder`), chờ tích hợp.
+
+## 5. Chưa xác nhận (chờ G0)
 
 Thuế, làm tròn, lập theo đặt hàng hay giao hàng, quy tắc đánh số, hạn mức duyệt, dịch vụ hóa đơn điện tử.
