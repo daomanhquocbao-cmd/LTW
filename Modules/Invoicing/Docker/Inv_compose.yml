@@ -1,0 +1,11 @@
+services:
+  app:
+    image: inv-app:latest
+    build:
+      context: .
+      dockerfile: Modules/Invoicing/Docker/Inv_Dockerfile
+  worker:
+    image: inv-app:latest
+    build:
+      context: .
+      dockerfile: Modules/Invoicing/Docker/Inv_Dockerfile
