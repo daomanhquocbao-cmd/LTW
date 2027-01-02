@@ -131,3 +131,8 @@ Khóa và index chi tiết: bổ sung theo migration của từng người.
 ## Thay đổi ngoài Invoicing (Inv_)
 
 Chưa có.
+
+## OCR nội bộ (W2-A7)
+
+Tesseract (eng, vie) chạy qua `Modules/Invoicing/Docker/`, không sửa file chung. Lệnh chạy:
+`docker compose -f docker-compose.yml -f Modules/Invoicing/Docker/Inv_compose.yml --profile mysql up -d --build`
