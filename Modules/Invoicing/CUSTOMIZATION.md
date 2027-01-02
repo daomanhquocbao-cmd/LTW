@@ -12,7 +12,7 @@
 
 - **Route, method, tên route, request/response và lỗi:** tiền tố `/modules/invoicing`. MF-01, MF-02: bảng route tại `Docs/customization-phan-B.md` mục 2 (đề xuất). MF-04: `GET|POST /payments`, `POST /payments/{id}/allocations`, `POST /payments/allocations/{allocationId}/cancel` (`Docs/screen_05_mf04_spec.md`). Chưa triển khai.
 
-- **Vai trò, permission, phạm vi doanh nghiệp/bản ghi:** `access Invoicing` (seeder lõi); thêm `invoicing.create`, `invoicing.approve`, `invoicing.issue`, `invoicing.allocate`, `invoicing.adjust`, `invoicing.use-ai` (guard `web`). Seeder không tự gán quyền; Leader phân vai. Phạm vi doanh nghiệp/bản ghi: chưa xác nhận; kiểm tra quyền tại máy chủ.
+- **Vai trò, permission, phạm vi doanh nghiệp/bản ghi:** `access Invoicing` (seeder lõi); thêm `invoicing.view`, `invoicing.create`, `invoicing.cancel`, `invoicing.approve`, `invoicing.issue`, `invoicing.allocate`, `invoicing.adjust`, `invoicing.use-ai` (guard `web`). Seeder không tự gán quyền; Leader phân vai. Phạm vi doanh nghiệp/bản ghi: chưa xác nhận; kiểm tra quyền tại máy chủ.
 
 - **Bảng dữ liệu, khóa, trạng thái, unique/index, dữ liệu gốc thuộc module nào:** xem mục "Bảng dữ liệu dự kiến". Dữ liệu gốc đơn bán, đơn mua, phiếu nhận, kỳ thu phí, giờ công thuộc phân hệ tương ứng; Invoicing chỉ giữ tham chiếu và snapshot.
 
@@ -88,7 +88,7 @@ Khóa và index chi tiết: bổ sung theo migration của từng người.
 
 - Mỗi chức năng cần hai ablation, checkpoint kèm checksum và hơn baseline mạnh nhất ít nhất 5 điểm phần trăm.
 - Nguồn dữ liệu, giấy phép, nhãn: chưa xác nhận (W1-D1, W1-E1..E3).
-- Code đặt trong `Modules/Invoicing/Ai/`; trọng số lớn và dữ liệu riêng không đưa vào Git.
+- Code AI đặt trong `Modules/AI/` (tên `Inv_`), tài liệu ở `Modules/Invoicing/Docs/AI/`; trọng số lớn và dữ liệu riêng không đưa vào Git.
 - Chạy nội bộ, không gọi API bên thứ ba; kiểm tra khi ngắt Internet, lưu log và danh sách endpoint.
 
 ## Biên bản chốt G0 (W1-A4)
@@ -98,8 +98,8 @@ Khóa và index chi tiết: bổ sung theo migration của từng người.
 | 1 | Chính sách nghiệp vụ | Giá trị tạm, chưa xác nhận: tiền 2 số lẻ, làm tròn `half_up`. Thuế suất, tiền thừa, đánh số, ordered/delivered, hạn mức duyệt, ngưỡng chênh lệch: chưa xác nhận |
 | 2 | Nhãn AI-02 và cửa sổ quan sát | Tạm theo đề xuất W1-E1: đúng hạn ≤ ngày đến hạn; trễ 1–30 ngày; rất trễ > 30 ngày; quan sát 90 ngày sau ngày đến hạn |
 | 3 | Nguồn dữ liệu AI | **Chưa đủ điều kiện huấn luyện**: AI-01 chưa chốt nguồn; AI-02 thiếu mẫu “Rất trễ” ở Fold 3 (22/30), còn chờ bằng chứng giấy phép |
-| 4 | Môi trường AI, OCR | Huấn luyện ngoài Docker; OCR giới hạn ở PDF có lớp chữ; cách chạy model: chưa xác nhận |
-| 5 | Vị trí code AI | `Modules/Invoicing/Ai/`, không dùng `Modules/AI` |
+| 4 | Môi trường AI, OCR | Huấn luyện ngoài Docker; OCR nội bộ cho cả PDF có lớp chữ, PDF scan và ảnh; cách chạy model: chưa xác nhận |
+| 5 | Vị trí code AI | `Modules/AI/`, tên bắt đầu `Inv_`, chỉ thêm file mới; nghiệp vụ ở `Modules/Invoicing` |
 | 6 | Bằng chứng chạy nội bộ | Chạy khi ngắt Internet, có log và danh sách endpoint |
 | 7 | Dữ liệu phân hệ khác | Adapter và bảng snapshot, ghi "pending tích hợp" |
 | 8 | Quyền | Seeder trong module, Leader phân vai |
@@ -115,3 +115,19 @@ Khóa và index chi tiết: bổ sung theo migration của từng người.
 | C (Nguyễn Đoan Tiên) | Intel Core i5-1135G7 2.40 GHz | 4 / 8 | 7,7 GB | Intel Iris Xe (tích hợp) | SSD NVMe; C: trống 17,8 / 231 GB; D: trống 216 / 244 GB |
 | D (Yến Ngọc) | Intel Core i5-12450H | 8 / 12 | 15,7 GB | Intel UHD Graphics (tích hợp) | SSD NVMe; C: trống 34,0 / 230 GB; D: trống 239 / 244 GB |
 | E (Thanh Ngân) | Intel Core i5-6300U 2.40 GHz | 2 / 4 | 7,9 GB | Intel HD Graphics (tích hợp) | SSD; C: trống 7,14 / 133 GB; D: trống 52,2 / 104 GB |
+
+## Vai và quyền
+
+| Vai (demo) | Quyền |
+|---|---|
+| Người lập | `invoicing.view`, `invoicing.create`, `invoicing.cancel` |
+| Người duyệt/phát hành | `invoicing.view`, `invoicing.approve`, `invoicing.issue` |
+| Thu tiền, điều chỉnh, dùng AI | `invoicing.allocate`, `invoicing.adjust`, `invoicing.use-ai`; Leader phân |
+
+## Tích hợp nguồn
+
+Đọc qua `Services/Sources/InvoiceSourceProvider` từ bảng `invoice_sources`. Sales, Subscriptions, Timesheets: **pending tích hợp**.
+
+## Thay đổi ngoài Invoicing (Inv_)
+
+Chưa có.

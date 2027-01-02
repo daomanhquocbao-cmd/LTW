@@ -10,7 +10,7 @@ class InvoicingPermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['create', 'approve', 'issue', 'allocate', 'adjust', 'use-ai'] as $action) {
+        foreach (['view', 'create', 'cancel', 'approve', 'issue', 'allocate', 'adjust', 'use-ai'] as $action) {
             Permission::firstOrCreate(['name' => 'invoicing.'.$action, 'guard_name' => 'web']);
         }
         app(PermissionRegistrar::class)->forgetCachedPermissions();
