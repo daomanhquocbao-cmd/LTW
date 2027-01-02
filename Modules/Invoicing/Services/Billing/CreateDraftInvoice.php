@@ -9,6 +9,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Invoicing\Models\Invoice;
 use Modules\Invoicing\Models\InvoiceStatus;
 use Modules\Invoicing\Models\InvoiceSource;
+use Modules\Invoicing\Services\Money\MoneyService;
 
 final class CreateDraftInvoice
 {
@@ -70,6 +71,8 @@ final class CreateDraftInvoice
                     $this->fail('quantities', 'Một hóa đơn chỉ lập từ một đơn nguồn và một loại tiền.');
                 }
 
+                $cfg = config('invoicing_money.money');
+                $money = new MoneyService($cfg);
                 $subtotal = '0.00';
                 foreach ($sources as $s) {
                     $q = (string) $quantities[$s->id];
@@ -77,7 +80,7 @@ final class CreateDraftInvoice
                     if (bccomp($q, $left, 3) > 0) {
                         $this->fail('quantities', "{$s->description}: chỉ còn được lập {$left}.");
                     }
-                    $total = Money::line($q, (string) $s->unit_price);
+                    $total = $money->calculateLineAmount($q, (string) $s->unit_price, $cfg['scale']);
                     $invoice->items()->create([
                         'invoice_source_id' => $s->id, 'description' => $s->description,
                         'quantity' => $q, 'unit_price' => $s->unit_price, 'line_total' => $total,
@@ -86,7 +89,7 @@ final class CreateDraftInvoice
                     $subtotal = bcadd($subtotal, $total, 2);
                 }
 
-                $tax = Money::tax($subtotal, $rate);
+                $tax = $money->calculateTax($subtotal, $rate, $cfg['rounding_mode'], $cfg['scale']);
                 $invoice->taxes()->create(['tax_name' => 'Thuế', 'rate_bps' => $rate, 'base_amount' => $subtotal, 'tax_amount' => $tax]);
 
                 $first = $sources->first();

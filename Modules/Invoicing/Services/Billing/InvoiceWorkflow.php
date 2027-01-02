@@ -8,6 +8,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Invoicing\Models\Invoice;
 use Modules\Invoicing\Models\InvoiceSource;
 use Modules\Invoicing\Models\InvoiceStatus;
+use Modules\Invoicing\Services\Core\Outbox;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Throwable;
 
@@ -119,10 +120,8 @@ final class InvoiceWorkflow
                 $i->status = InvoiceStatus::Issued;
                 $i->version++;
                 $i->save();
-                DB::table('invoice_billing_outbox')->insert([
-                    'invoice_id' => $i->id, 'event' => 'invoice.issued', 'status' => 'pending',
-                    'payload' => json_encode(['number' => $i->number()->value('number'), 'total' => (string) $i->total, 'currency' => $i->currency]),
-                    'created_at' => now(), 'updated_at' => now(),
+                app(Outbox::class)->add('invoice.issued', 'invoice', $i->id, 'invoice.issued:'.$i->id, [
+                    'number' => $i->number()->value('number'), 'total' => (string) $i->total, 'currency' => $i->currency,
                 ]);
             }
 

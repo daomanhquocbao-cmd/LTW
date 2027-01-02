@@ -46,7 +46,7 @@ try {
     $again = $flow->issue($user, $a->id, $a->version);
     check($first->status === InvoiceStatus::Issued && $again->number->number === $first->number->number
         && DB::table('invoice_numbers')->where('invoice_id', $a->id)->count() === 1, 'AC-02: gửi lại cùng phiên bản chỉ một số');
-    check(DB::table('invoice_billing_outbox')->where('invoice_id', $a->id)->count() === 1, 'Ghi outbox đúng một lần');
+    check(DB::table('invoice_outbox')->where('subject_type', 'invoice')->where('subject_id', $a->id)->count() === 1, 'Ghi outbox đúng một lần');
     check(throws(fn () => $flow->cancel($user, $a->id, $first->version, 'thử'), ConflictHttpException::class), 'Đã phát hành thì không hủy/sửa trực tiếp');
 
     $broken = new InvoiceWorkflow(new class implements InvoiceProvider {
@@ -54,7 +54,7 @@ try {
     });
     $b = $flow->submit($user, $new('2')->id, 1);
     $held = $broken->issue($user, $b->id, $b->version);
-    check($held->status === InvoiceStatus::PendingIssue && DB::table('invoice_billing_outbox')->where('invoice_id', $b->id)->count() === 0,
+    check($held->status === InvoiceStatus::PendingIssue && DB::table('invoice_outbox')->where('subject_type', 'invoice')->where('subject_id', $b->id)->count() === 0,
         'Dịch vụ ngoài lỗi: giữ Chờ đối soát');
     $number = $held->number->number;
     $done = $flow->issue($user, $b->id, $held->version);

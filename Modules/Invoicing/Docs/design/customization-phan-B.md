@@ -99,8 +99,7 @@ INVOICING_NUMBER_PREFIX=INV
 ```
 
 Phần tạm, sẽ thay khi có:
-- `Services/Billing/Money.php`: thay bằng `Services/Money` của C (W2-C1).
-- Bảng `invoice_billing_outbox`: thay bằng outbox của A.
+- Tính tiền dùng `Services/Money/MoneyService.php`; sự kiện `invoice.issued` ghi qua `Services/Core/Outbox.php` (bảng `invoice_outbox`). Bảng `invoice_billing_outbox` không còn được ghi.
 - `LocalInvoiceProvider`: chưa tích hợp hóa đơn điện tử.
 - Nguồn đơn bán là dữ liệu thử (`DemoSourceSeeder`), chờ tích hợp.
 
