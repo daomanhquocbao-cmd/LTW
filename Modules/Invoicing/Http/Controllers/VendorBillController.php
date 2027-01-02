@@ -122,6 +122,11 @@ class VendorBillController extends Controller
 
         abort_if($bill === null, 404);
 
+<<<<<<< Updated upstream
+=======
+        $this->authorizeBill($request, $bill);
+
+>>>>>>> Stashed changes
         $request->validate([
             'attachment' => ['required', 'file', 'max:10240', 'mimes:pdf,jpg,jpeg,png'],
         ]);
