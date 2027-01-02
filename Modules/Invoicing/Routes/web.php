@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Training\Routes as ExampleRoutes;
 use Modules\Invoicing\Http\Controllers\InvoiceController;
+use Modules\Invoicing\Http\Controllers\VendorBillController;
 
 // Đây là điểm vào thực hành, không tuyên bố module nghiệp vụ đã hoàn thành.
 // Scanner lõi đã bọc web + module.active:Invoicing; vẫn phải thêm auth/can ở đây.
@@ -29,3 +30,38 @@ Route::prefix('modules/invoicing')->name('invoicing.')->middleware(['auth', 'can
     Route::get('/dashboard', [InvoiceController::class, 'dashboard'])->middleware('can:invoicing.view')->name('dashboard');
     Route::get('/approvals', [InvoiceController::class, 'approvals'])->middleware('can:invoicing.approve')->name('approvals');
 });
+
+// MF-03: Vendor Bill Intake và quản lý tệp đính kèm
+Route::prefix('modules/invoicing/vendor-bills')
+    ->name('invoicing.vendor-bills.')
+    ->middleware(['auth', 'can:access Invoicing'])
+    ->group(function (): void {
+        Route::get('/', [VendorBillController::class, 'index'])
+            ->middleware('can:invoicing.view')
+            ->name('index');
+
+        Route::get('/create', [VendorBillController::class, 'create'])
+            ->middleware('can:invoicing.create')
+            ->name('create');
+
+        Route::post('/', [VendorBillController::class, 'store'])
+            ->middleware('can:invoicing.create')
+            ->name('store');
+
+        Route::get('/{vendorBill}', [VendorBillController::class, 'show'])
+            ->middleware('can:invoicing.view')
+            ->whereNumber('vendorBill')
+            ->name('show');
+
+        Route::post('/{vendorBill}/attachments', [VendorBillController::class, 'upload'])
+            ->middleware('can:invoicing.create')
+            ->whereNumber('vendorBill')
+            ->name('attachments.upload');
+
+        Route::get('/{vendorBill}/attachments/{attachment}', [VendorBillController::class, 'download'])
+            ->middleware('can:invoicing.view')
+            ->whereNumber('vendorBill')
+            ->whereNumber('attachment')
+            ->name('attachments.download');
+    });
+
