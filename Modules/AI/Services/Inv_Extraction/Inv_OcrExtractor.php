@@ -8,10 +8,10 @@ class Inv_OcrExtractor
 {
     private string $tesseractPath;
 
-    public function __construct(
-        string $tesseractPath = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
-    ) {
-        $this->tesseractPath = $tesseractPath;
+    /** Mặc định tìm "tesseract" trong PATH; có thể đổi bằng biến môi trường INV_TESSERACT_PATH. */
+    public function __construct(?string $tesseractPath = null)
+    {
+        $this->tesseractPath = $tesseractPath ?? (getenv('INV_TESSERACT_PATH') ?: 'tesseract');
     }
 
     public function extract(string $imagePath): array
@@ -29,26 +29,10 @@ class Inv_OcrExtractor
         $imageWidth = (int) $imageSize[0];
         $imageHeight = (int) $imageSize[1];
 
-        if (!is_file($this->tesseractPath)) {
-            throw new RuntimeException('Tesseract executable was not found.');
-        }
-
-        $command = sprintf(
-            '%s %s stdout -l vie+eng tsv 2>&1',
-            escapeshellarg($this->tesseractPath),
-            escapeshellarg($imagePath)
+        // --psm 1: tự phát hiện hướng trang (cần dữ liệu osd) để đọc được bản scan bị xoay.
+        $tsv = Inv_CommandRunner::run(
+            [$this->tesseractPath, $imagePath, 'stdout', '-l', 'vie+eng', '--psm', '1', 'tsv']
         );
-
-        $output = [];
-        $exitCode = 0;
-
-        exec($command, $output, $exitCode);
-
-        if ($exitCode !== 0) {
-            throw new RuntimeException('OCR processing failed.');
-        }
-
-        $tsv = implode("\n", $output);
         $rows = preg_split('/\r\n|\r|\n/', $tsv);
 
         if (!$rows || count($rows) < 2) {
@@ -58,7 +42,7 @@ class Inv_OcrExtractor
         $tokens = [];
 
         foreach (array_slice($rows, 1) as $row) {
-            $columns = str_getcsv($row, "\t");
+            $columns = explode("\t", $row);
 
             if (count($columns) < 12) {
                 continue;
