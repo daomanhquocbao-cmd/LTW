@@ -2,7 +2,6 @@
 
 namespace Modules\AI\Services\Inv_Extraction;
 
-use Illuminate\Support\Facades\Process;
 use RuntimeException;
 use DOMDocument;
 use DOMXPath;
@@ -15,20 +14,7 @@ class Inv_PdfTextExtractor
             throw new RuntimeException('PDF file does not exist or is not readable.');
         }
 
-        $result = Process::timeout(90)->run([
-            'pdftotext',
-            '-bbox-layout',
-            '-enc',
-            'UTF-8',
-            $path,
-            '-',
-        ]);
-
-        if (!$result->successful()) {
-            throw new RuntimeException('Could not extract text from PDF.');
-        }
-
-        $xml = $result->output();
+        $xml = Inv_CommandRunner::run(['pdftotext', '-bbox-layout', '-enc', 'UTF-8', $path, '-']);
 
         if (trim($xml) === '') {
             throw new RuntimeException('PDF extraction returned empty output.');

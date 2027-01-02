@@ -1,0 +1,472 @@
+[
+    {
+        "page": 1,
+        "width": 1654,
+        "height": 1100,
+        "text": "HÓA ĐƠN MẪU (dữ liệu giả để kiểm thử) Số hóa đơn: INV-0001 Ngày lập: 02\/01\/2027 Người bán: Công ty Mẫu ABC Mô tả Số lượng ĐÐơngiá Thành tiền Giấy in A4 10 50000 500000 Bút bi 20 5000 100000 Thuế GTGT: 60000 Tổng cộng: 660000",
+        "tokens": [
+            {
+                "text": "HÓA",
+                "bbox": {
+                    "xMin": 123,
+                    "yMin": 100,
+                    "xMax": 199,
+                    "yMax": 134
+                },
+                "confidence": 93.240227
+            },
+            {
+                "text": "ĐƠN",
+                "bbox": {
+                    "xMin": 211,
+                    "yMin": 108,
+                    "xMax": 295,
+                    "yMax": 134
+                },
+                "confidence": 92.196472
+            },
+            {
+                "text": "MẪU",
+                "bbox": {
+                    "xMin": 313,
+                    "yMin": 96,
+                    "xMax": 389,
+                    "yMax": 134
+                },
+                "confidence": 96.150215
+            },
+            {
+                "text": "(dữ",
+                "bbox": {
+                    "xMin": 406,
+                    "yMin": 106,
+                    "xMax": 464,
+                    "yMax": 139
+                },
+                "confidence": 96.613991
+            },
+            {
+                "text": "liệu",
+                "bbox": {
+                    "xMin": 478,
+                    "yMin": 105,
+                    "xMax": 537,
+                    "yMax": 141
+                },
+                "confidence": 97.010048
+            },
+            {
+                "text": "giả",
+                "bbox": {
+                    "xMin": 553,
+                    "yMin": 105,
+                    "xMax": 603,
+                    "yMax": 141
+                },
+                "confidence": 96.982315
+            },
+            {
+                "text": "để",
+                "bbox": {
+                    "xMin": 619,
+                    "yMin": 104,
+                    "xMax": 662,
+                    "yMax": 134
+                },
+                "confidence": 96.952675
+            },
+            {
+                "text": "kiểm",
+                "bbox": {
+                    "xMin": 677,
+                    "yMin": 104,
+                    "xMax": 759,
+                    "yMax": 134
+                },
+                "confidence": 96.788551
+            },
+            {
+                "text": "thử)",
+                "bbox": {
+                    "xMin": 774,
+                    "yMin": 105,
+                    "xMax": 844,
+                    "yMax": 139
+                },
+                "confidence": 96.842758
+            },
+            {
+                "text": "Số",
+                "bbox": {
+                    "xMin": 122,
+                    "yMin": 194,
+                    "xMax": 164,
+                    "yMax": 224
+                },
+                "confidence": 96.929657
+            },
+            {
+                "text": "hóa",
+                "bbox": {
+                    "xMin": 179,
+                    "yMin": 195,
+                    "xMax": 240,
+                    "yMax": 224
+                },
+                "confidence": 97.008171
+            },
+            {
+                "text": "đơn:",
+                "bbox": {
+                    "xMin": 257,
+                    "yMin": 197,
+                    "xMax": 330,
+                    "yMax": 224
+                },
+                "confidence": 93.306221
+            },
+            {
+                "text": "INV-0001",
+                "bbox": {
+                    "xMin": 349,
+                    "yMin": 198,
+                    "xMax": 508,
+                    "yMax": 224
+                },
+                "confidence": 92.493462
+            },
+            {
+                "text": "Ngày",
+                "bbox": {
+                    "xMin": 123,
+                    "yMin": 285,
+                    "xMax": 212,
+                    "yMax": 321
+                },
+                "confidence": 96.955139
+            },
+            {
+                "text": "lập:",
+                "bbox": {
+                    "xMin": 228,
+                    "yMin": 285,
+                    "xMax": 288,
+                    "yMax": 321
+                },
+                "confidence": 96.529121
+            },
+            {
+                "text": "02\/01\/2027",
+                "bbox": {
+                    "xMin": 305,
+                    "yMin": 288,
+                    "xMax": 508,
+                    "yMax": 318
+                },
+                "confidence": 96.571342
+            },
+            {
+                "text": "Người",
+                "bbox": {
+                    "xMin": 123,
+                    "yMin": 375,
+                    "xMax": 222,
+                    "yMax": 411
+                },
+                "confidence": 96.174675
+            },
+            {
+                "text": "bán:",
+                "bbox": {
+                    "xMin": 239,
+                    "yMin": 375,
+                    "xMax": 312,
+                    "yMax": 404
+                },
+                "confidence": 96.030106
+            },
+            {
+                "text": "Công",
+                "bbox": {
+                    "xMin": 329,
+                    "yMin": 375,
+                    "xMax": 417,
+                    "yMax": 411
+                },
+                "confidence": 96.86158
+            },
+            {
+                "text": "ty",
+                "bbox": {
+                    "xMin": 433,
+                    "yMin": 378,
+                    "xMax": 466,
+                    "yMax": 411
+                },
+                "confidence": 95.485168
+            },
+            {
+                "text": "Mẫu",
+                "bbox": {
+                    "xMin": 482,
+                    "yMin": 373,
+                    "xMax": 552,
+                    "yMax": 404
+                },
+                "confidence": 96.732254
+            },
+            {
+                "text": "ABC",
+                "bbox": {
+                    "xMin": 566,
+                    "yMin": 378,
+                    "xMax": 638,
+                    "yMax": 404
+                },
+                "confidence": 96.560104
+            },
+            {
+                "text": "Mô",
+                "bbox": {
+                    "xMin": 123,
+                    "yMin": 465,
+                    "xMax": 171,
+                    "yMax": 494
+                },
+                "confidence": 96.581726
+            },
+            {
+                "text": "tả",
+                "bbox": {
+                    "xMin": 186,
+                    "yMin": 465,
+                    "xMax": 218,
+                    "yMax": 494
+                },
+                "confidence": 96.795609
+            },
+            {
+                "text": "Số",
+                "bbox": {
+                    "xMin": 337,
+                    "yMin": 464,
+                    "xMax": 379,
+                    "yMax": 494
+                },
+                "confidence": 0
+            },
+            {
+                "text": "lượng",
+                "bbox": {
+                    "xMin": 394,
+                    "yMin": 467,
+                    "xMax": 489,
+                    "yMax": 501
+                },
+                "confidence": 0
+            },
+            {
+                "text": "ĐÐơngiá",
+                "bbox": {
+                    "xMin": 549,
+                    "yMin": 465,
+                    "xMax": 685,
+                    "yMax": 501
+                },
+                "confidence": 47.400284
+            },
+            {
+                "text": "Thành",
+                "bbox": {
+                    "xMin": 745,
+                    "yMin": 465,
+                    "xMax": 855,
+                    "yMax": 494
+                },
+                "confidence": 95.490143
+            },
+            {
+                "text": "tiền",
+                "bbox": {
+                    "xMin": 870,
+                    "yMin": 464,
+                    "xMax": 936,
+                    "yMax": 494
+                },
+                "confidence": 96.582222
+            },
+            {
+                "text": "Giấy",
+                "bbox": {
+                    "xMin": 122,
+                    "yMin": 554,
+                    "xMax": 200,
+                    "yMax": 591
+                },
+                "confidence": 96.382462
+            },
+            {
+                "text": "in",
+                "bbox": {
+                    "xMin": 216,
+                    "yMin": 557,
+                    "xMax": 243,
+                    "yMax": 584
+                },
+                "confidence": 93.992165
+            },
+            {
+                "text": "A4",
+                "bbox": {
+                    "xMin": 257,
+                    "yMin": 558,
+                    "xMax": 303,
+                    "yMax": 584
+                },
+                "confidence": 96.364059
+            },
+            {
+                "text": "10",
+                "bbox": {
+                    "xMin": 423,
+                    "yMin": 558,
+                    "xMax": 463,
+                    "yMax": 584
+                },
+                "confidence": 96.681252
+            },
+            {
+                "text": "50000",
+                "bbox": {
+                    "xMin": 548,
+                    "yMin": 558,
+                    "xMax": 657,
+                    "yMax": 584
+                },
+                "confidence": 96.618416
+            },
+            {
+                "text": "500000",
+                "bbox": {
+                    "xMin": 742,
+                    "yMin": 558,
+                    "xMax": 875,
+                    "yMax": 584
+                },
+                "confidence": 96.176025
+            },
+            {
+                "text": "Bút",
+                "bbox": {
+                    "xMin": 123,
+                    "yMin": 645,
+                    "xMax": 181,
+                    "yMax": 674
+                },
+                "confidence": 96.590065
+            },
+            {
+                "text": "bi",
+                "bbox": {
+                    "xMin": 196,
+                    "yMin": 647,
+                    "xMax": 223,
+                    "yMax": 674
+                },
+                "confidence": 95.706352
+            },
+            {
+                "text": "20",
+                "bbox": {
+                    "xMin": 389,
+                    "yMin": 648,
+                    "xMax": 430,
+                    "yMax": 674
+                },
+                "confidence": 96.701569
+            },
+            {
+                "text": "5000",
+                "bbox": {
+                    "xMin": 526,
+                    "yMin": 648,
+                    "xMax": 613,
+                    "yMax": 674
+                },
+                "confidence": 96.048248
+            },
+            {
+                "text": "100000",
+                "bbox": {
+                    "xMin": 699,
+                    "yMin": 648,
+                    "xMax": 831,
+                    "yMax": 674
+                },
+                "confidence": 95.960091
+            },
+            {
+                "text": "Thuế",
+                "bbox": {
+                    "xMin": 120,
+                    "yMin": 734,
+                    "xMax": 210,
+                    "yMax": 764
+                },
+                "confidence": 93.305283
+            },
+            {
+                "text": "GTGT:",
+                "bbox": {
+                    "xMin": 223,
+                    "yMin": 738,
+                    "xMax": 322,
+                    "yMax": 764
+                },
+                "confidence": 91.785553
+            },
+            {
+                "text": "60000",
+                "bbox": {
+                    "xMin": 340,
+                    "yMin": 738,
+                    "xMax": 451,
+                    "yMax": 764
+                },
+                "confidence": 96.722099
+            },
+            {
+                "text": "Tổng",
+                "bbox": {
+                    "xMin": 120,
+                    "yMin": 824,
+                    "xMax": 207,
+                    "yMax": 861
+                },
+                "confidence": 96.654968
+            },
+            {
+                "text": "cộng:",
+                "bbox": {
+                    "xMin": 223,
+                    "yMin": 825,
+                    "xMax": 317,
+                    "yMax": 861
+                },
+                "confidence": 96.526825
+            },
+            {
+                "text": "660000",
+                "bbox": {
+                    "xMin": 334,
+                    "yMin": 828,
+                    "xMax": 468,
+                    "yMax": 854
+                },
+                "confidence": 95.855286
+            }
+        ],
+        "source": "ocr",
+        "unit": "px"
+    }
+]
